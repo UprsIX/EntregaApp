@@ -1,0 +1,20 @@
+{
+  "name": "EntregaApp · CV Temuco",
+  "short_name": "EntregaApp",
+  "description": "Hoja del Entregador — Rendición de caja Canal Detalle CV Temuco",
+  "start_url": "./Hoja_Del_Entregador.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#1e3a8a",
+  "theme_color": "#1e3a8a",
+  "lang": "es-CL",
+  "icons": [
+    {
+      "src": "logo.png",
+      "sizes": "any",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

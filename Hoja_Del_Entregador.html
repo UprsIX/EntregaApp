@@ -1,0 +1,1569 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#1e3a8a">
+  <title>EntregaApp · CV Temuco</title>
+
+  <!-- PWA: manifest e íconos -->
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="logo.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="EntregaApp">
+  <meta name="mobile-web-app-capable" content="yes">
+
+  <style>
+    /* ── Variables globales de color y diseño ── */
+    :root {
+      --azul:    #1e3a8a;
+      --azul-cl: #2563eb;
+      --azul-bg: #eff6ff;
+      --bg:      #f1f5f9;
+      --card:    #ffffff;
+      --linea:   #e2e8f0;
+      --txt:     #0f172a;
+      --muted:   #64748b;
+      --ok:      #15803d; --ok-bg:   #dcfce7;
+      --warn:    #b45309; --warn-bg: #fef3c7;
+      --bad:     #b91c1c; --bad-bg:  #fee2e2;
+    }
+
+    /* ── Reset universal y base tipográfica ── */
+    *, *::before, *::after {
+      box-sizing: border-box; margin: 0; padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      background: var(--bg); color: var(--txt);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 16px; line-height: 1.4;
+    }
+    body { padding-bottom: 150px; }
+
+    /* ── Encabezado superior fijo ── */
+    header {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: #fff; padding: 10px 16px 10px;
+      position: sticky; top: 0; z-index: 30;
+      box-shadow: 0 2px 8px rgba(0,0,0,.15);
+    }
+    .header-brand {
+      display: flex; align-items: center; gap: 11px;
+    }
+    .header-logo {
+      width: 42px; height: 42px; flex: 0 0 auto;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,.25));
+    }
+    header .ttl { font-size: 19px; font-weight: 800; letter-spacing: -.3px; }
+    header .sub { font-size: 11.5px; opacity: .80; margin-top: 1px; }
+
+    /* ── Barra de pestañas pegada bajo el encabezado ── */
+    nav {
+      display: flex; background: var(--card);
+      border-bottom: 1px solid var(--linea);
+      position: sticky; top: 52px; z-index: 25;
+      overflow-x: auto;
+    }
+    nav button {
+      flex: 1; border: 0; background: none;
+      padding: 12px 6px; font-size: 13px; font-weight: 600;
+      color: var(--muted); cursor: pointer;
+      border-bottom: 3px solid transparent; white-space: nowrap; min-width: 80px;
+    }
+    nav button.activo { color: var(--azul-cl); border-bottom-color: var(--azul-cl); }
+
+    /* ── Contenedor principal centrado ── */
+    main { max-width: 620px; margin: 0 auto; padding: 14px 12px 24px; }
+
+    /* ── Tarjeta / sección con borde redondeado ── */
+    .card {
+      background: var(--card); border: 1px solid var(--linea);
+      border-radius: 14px; margin-bottom: 14px; overflow: hidden;
+    }
+    .card-h {
+      padding: 11px 14px; font-weight: 700; font-size: 14px;
+      display: flex; align-items: center; gap: 8px;
+      border-bottom: 1px solid var(--linea);
+    }
+    .card-h .num {
+      background: var(--azul); color: #fff;
+      width: 22px; height: 22px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; flex: 0 0 auto;
+    }
+    .card-b { padding: 6px 14px 12px; }
+
+    /* ── Fila de campo con signo y monto ── */
+    .fila {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 0; border-bottom: 1px solid #f1f5f9;
+    }
+    .fila:last-child { border-bottom: 0; }
+    .fila .lbl { flex: 1; min-width: 0; }
+    .fila .lbl .nom  { font-size: 14px; font-weight: 600; }
+    .fila .lbl .hint { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+    .signo { font-weight: 800; font-size: 15px; width: 16px; text-align: center; flex: 0 0 auto; }
+    .signo.mas   { color: #15803d; }
+    .signo.menos { color: #b91c1c; }
+
+    /* ── Inputs de texto, fecha, dinero y select ── */
+    input.money, input.txt, input.fecha, select.txt {
+      font-size: 16px; font-family: inherit;
+      border: 1.5px solid var(--linea); border-radius: 9px;
+      padding: 9px 10px; background: #fff; color: var(--txt); width: 100%;
+    }
+    select.txt { cursor: pointer; }
+    input.money { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+    input:focus, select:focus {
+      outline: none; border-color: var(--azul-cl);
+      box-shadow: 0 0 0 3px rgba(37,99,235,.12);
+    }
+    .fila input.money { width: 135px; flex: 0 0 auto; }
+
+    /* ── Campo genérico con etiqueta ── */
+    .campo { margin: 9px 0; }
+    .campo label {
+      display: block; font-size: 12px; font-weight: 600;
+      color: var(--muted); margin-bottom: 4px;
+      text-transform: uppercase; letter-spacing: .4px;
+    }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+
+    /* ── Fila de subtotal resaltada ── */
+    .subtotal {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 11px 14px; font-weight: 800; font-size: 15px;
+    }
+    .subtotal.venta, .subtotal.entreg { background: var(--azul-bg); color: var(--azul); }
+    .subtotal .val { font-variant-numeric: tabular-nums; font-size: 17px; }
+
+    /* ── Filas dinámicas de cheques / transferencias ── */
+    .pago-row { padding: 8px 0; border-bottom: 1px solid #f1f5f9; }
+    .pago-row:last-child { border-bottom: 0; }
+    .pago-inputs { display: flex; gap: 7px; align-items: center; }
+    .pago-inputs input.factura { flex: 1; min-width: 0; }
+    .pago-inputs input.money   { width: 110px; flex: 0 0 auto; }
+    .del-row {
+      flex: 0 0 auto; width: 34px; height: 38px;
+      border: 1.5px solid var(--linea); background: #fff;
+      border-radius: 9px; color: var(--bad); font-size: 20px;
+      cursor: pointer; font-weight: 700; line-height: 1;
+    }
+    .foto-btn {
+      flex: 0 0 auto; width: 34px; height: 38px;
+      border: 1.5px solid var(--linea); background: #fff;
+      border-radius: 9px; font-size: 16px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .foto-btn.tiene { border-color: var(--azul-cl); background: var(--azul-bg); }
+    .foto-preview { margin-top: 6px; display: none; }
+    .foto-preview img {
+      max-width: 100%; max-height: 160px; border-radius: 8px;
+      border: 1.5px solid var(--linea); cursor: pointer; display: block;
+    }
+    .foto-preview .remove-foto {
+      margin-top: 4px; font-size: 11px; color: var(--bad);
+      cursor: pointer; background: none; border: 0;
+      font-family: inherit; font-weight: 600;
+    }
+
+    /* Botón punteado para agregar filas */
+    .add-btn {
+      margin-top: 9px; width: 100%;
+      border: 1.5px dashed var(--azul-cl); background: var(--azul-bg);
+      color: var(--azul-cl); font-weight: 700; font-size: 13.5px;
+      padding: 10px; border-radius: 10px; cursor: pointer;
+    }
+    .pago-sub {
+      display: flex; justify-content: space-between;
+      font-size: 12.5px; color: var(--muted); font-weight: 700; padding-top: 8px;
+    }
+    .pago-sub .val { font-variant-numeric: tabular-nums; color: var(--txt); }
+
+    /* ── Barra de cuadratura fija en la parte inferior ── */
+    #barra {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+      background: var(--card); border-top: 1px solid var(--linea);
+      box-shadow: 0 -4px 16px rgba(0,0,0,.10); padding: 8px 12px 10px;
+    }
+    #barra .mini { max-width: 620px; margin: 0 auto; }
+    #barra .nums { display: flex; gap: 8px; }
+    #barra .nums .blk {
+      flex: 1; text-align: center;
+      background: var(--bg); border-radius: 9px; padding: 6px 4px;
+    }
+    #barra .nums .k {
+      font-size: 10px; color: var(--muted); font-weight: 700;
+      text-transform: uppercase; letter-spacing: .3px;
+    }
+    #barra .nums .v { font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; margin-top: 1px; }
+    #estado {
+      margin-top: 7px; border-radius: 10px; padding: 8px 12px;
+      text-align: center; font-weight: 800; font-size: 15px;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    #estado.ok   { background: var(--ok-bg);   color: var(--ok);   }
+    #estado.warn { background: var(--warn-bg);  color: var(--warn); }
+    #estado.bad  { background: var(--bad-bg);   color: var(--bad);  }
+    #estado .dif { font-variant-numeric: tabular-nums; }
+
+    /* ── Botones de acción ── */
+    .acciones { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 4px; }
+    .btn {
+      border: 0; border-radius: 11px; padding: 13px 10px;
+      font-size: 14px; font-weight: 700; cursor: pointer;
+      font-family: inherit; display: flex; align-items: center;
+      justify-content: center; gap: 7px;
+    }
+    .btn.primario { background: var(--azul); color: #fff; grid-column: 1 / -1; }
+    .btn.sec      { background: #fff; color: var(--azul); border: 1.5px solid var(--linea); }
+    .btn.peligro  { background: #fff; color: var(--bad);  border: 1.5px solid var(--linea); }
+    .btn:active   { transform: scale(.98); }
+
+    /* ── Tarjetas del historial ── */
+    .hist-item {
+      background: var(--card); border: 1px solid var(--linea);
+      border-radius: 12px; padding: 12px 14px; margin-bottom: 10px;
+    }
+    .hist-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .hist-top .f { font-weight: 700; font-size: 14px; }
+    .hist-top .r { font-size: 12px; color: var(--muted); margin-top: 1px; }
+    .pill { font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 20px; white-space: nowrap; }
+    .pill.ok   { background: var(--ok-bg);   color: var(--ok);   }
+    .pill.warn { background: var(--warn-bg);  color: var(--warn); }
+    .pill.bad  { background: var(--bad-bg);   color: var(--bad);  }
+    .hist-nums { display: flex; gap: 14px; margin-top: 9px; font-size: 12.5px; }
+    .hist-nums div span { display: block; color: var(--muted); font-size: 10.5px; text-transform: uppercase; font-weight: 700; letter-spacing: .3px; }
+    .hist-nums div b    { font-variant-numeric: tabular-nums; font-size: 13.5px; }
+    .hist-acc { display: flex; gap: 8px; margin-top: 11px; }
+    .hist-acc button {
+      flex: 1; border: 1.5px solid var(--linea); background: #fff;
+      border-radius: 9px; padding: 8px; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; font-family: inherit;
+    }
+    .hist-acc button.ver    { color: var(--azul); }
+    .hist-acc button.borrar { color: var(--bad);  }
+    .vacio { text-align: center; color: var(--muted); padding: 50px 20px; font-size: 14px; }
+    .vacio .ico { font-size: 40px; margin-bottom: 10px; }
+
+    .oculto { display: none !important; }
+
+    /* ── Toast de notificación emergente ── */
+    #toast {
+      position: fixed; left: 50%; transform: translateX(-50%);
+      bottom: 155px; z-index: 60;
+      background: #0f172a; color: #fff;
+      padding: 11px 18px; border-radius: 24px;
+      font-size: 13.5px; font-weight: 600;
+      opacity: 0; transition: opacity .25s, transform .25s; pointer-events: none;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(-6px); }
+
+    /* ── Estilos solo visibles al imprimir / guardar PDF ── */
+    #printArea { display: none; }
+    @media print {
+      header, nav, #barra, .acciones,
+      #toast, #view-historial, #view-comisiones { display: none !important; }
+      body  { padding: 0; background: #fff; }
+      main  { display: none; }
+      #printArea { display: block; padding: 24px; color: #000; font-size: 13px; }
+      #printArea h1   { font-size: 18px; margin-bottom: 2px; }
+      #printArea .meta { font-size: 12px; color: #333; margin-bottom: 14px; }
+      #printArea table { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
+      #printArea td   { padding: 5px 8px; border-bottom: 1px solid #ccc; }
+      #printArea td.r { text-align: right; font-variant-numeric: tabular-nums; }
+      #printArea tr.tot td { font-weight: 800; border-top: 2px solid #000; border-bottom: 2px solid #000; background: #f0f0f0; }
+      #printArea .difbox { border: 2px solid #000; padding: 10px; text-align: center; font-weight: 800; font-size: 15px; }
+      #printArea .fotos-section { margin-top: 16px; }
+      #printArea .fotos-section h2 { font-size: 14px; margin-bottom: 8px; }
+      #printArea .foto-grid { display: flex; flex-wrap: wrap; gap: 10px; }
+      #printArea .foto-grid div { text-align: center; font-size: 11px; }
+      #printArea .foto-grid img { max-width: 200px; max-height: 140px; border: 1px solid #ccc; display: block; margin-bottom: 3px; }
+    }
+
+    /* ════════════════════════════════════
+       ESTILOS DE COMISIONES
+    ════════════════════════════════════ */
+
+    /* Tarjeta hero del período actual */
+    .com-hero {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: #fff; border-radius: 14px;
+      padding: 18px 16px 16px; margin-bottom: 14px;
+      text-align: center;
+    }
+    .com-hero-lbl {
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .5px; opacity: .8; margin-bottom: 4px;
+    }
+    .com-hero-monto {
+      font-size: 36px; font-weight: 800;
+      font-variant-numeric: tabular-nums; line-height: 1.1;
+    }
+    .com-hero-periodo {
+      font-size: 13px; opacity: .9; margin-top: 6px; font-weight: 600;
+    }
+    .com-hero-sub {
+      font-size: 12px; opacity: .75; margin-top: 4px;
+    }
+    .com-hero-stats {
+      display: flex; gap: 8px; margin-top: 14px;
+    }
+    .com-hero-stat {
+      flex: 1; background: rgba(255,255,255,.15);
+      border-radius: 10px; padding: 8px;
+    }
+    .com-hero-stat .k {
+      font-size: 10px; opacity: .8; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .3px;
+    }
+    .com-hero-stat .v {
+      font-size: 14px; font-weight: 800;
+      font-variant-numeric: tabular-nums; margin-top: 2px;
+    }
+
+    /* Cards de períodos */
+    .com-card {
+      background: var(--card); border: 1px solid var(--linea);
+      border-radius: 14px; margin-bottom: 12px; overflow: hidden;
+    }
+    .com-card.com-current { border-color: var(--azul-cl); }
+
+    .com-card-header {
+      padding: 11px 14px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; flex-wrap: wrap; border-bottom: 1px solid var(--linea);
+    }
+    .com-card-header .periodo-info { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .com-card-header .periodo-nom { font-weight: 700; font-size: 14px; }
+    .com-card-header .pago-lbl {
+      font-size: 11px; color: var(--muted); font-weight: 600;
+      background: var(--bg); padding: 2px 8px; border-radius: 20px;
+    }
+    .badge-actual {
+      font-size: 10px; font-weight: 800; padding: 2px 8px;
+      border-radius: 20px; background: var(--azul-bg); color: var(--azul-cl);
+      white-space: nowrap;
+    }
+
+    .com-card-stats {
+      display: flex; gap: 8px; padding: 12px 14px;
+      border-bottom: 1px solid var(--linea);
+    }
+    .com-stat-blk {
+      flex: 1; background: var(--bg); border-radius: 9px; padding: 8px 10px;
+    }
+    .com-stat-blk.hl { background: var(--ok-bg); }
+    .com-stat-blk .k {
+      font-size: 10.5px; color: var(--muted); font-weight: 700;
+      text-transform: uppercase; letter-spacing: .3px;
+    }
+    .com-stat-blk.hl .k { color: var(--ok); opacity: .8; }
+    .com-stat-blk .v {
+      font-size: 14px; font-weight: 800;
+      font-variant-numeric: tabular-nums; margin-top: 2px;
+    }
+    .com-stat-blk.hl .v { color: var(--ok); }
+
+    /* Tabla de detalle diario */
+    .com-detail { padding: 0 14px 12px; }
+    .com-table {
+      width: 100%; border-collapse: collapse;
+      font-size: 13px; margin-top: 4px;
+    }
+    .com-table thead th {
+      font-size: 10.5px; color: var(--muted); font-weight: 700;
+      text-transform: uppercase; letter-spacing: .3px;
+      padding: 4px 6px 8px; border-bottom: 1px solid var(--linea);
+      text-align: left;
+    }
+    .com-table thead th.r { text-align: right; }
+    .com-table tbody td {
+      padding: 7px 6px; border-bottom: 1px solid #f1f5f9;
+      font-size: 13px;
+    }
+    .com-table tbody tr:last-child td { border-bottom: 0; }
+    .com-table .r { text-align: right; font-variant-numeric: tabular-nums; }
+    .com-table .com-val { color: var(--ok); font-weight: 700; }
+    .com-table tfoot td {
+      font-weight: 800; font-size: 13px;
+      border-top: 2px solid var(--linea) !important;
+      padding: 10px 6px 4px;
+    }
+    .com-table tfoot .r { text-align: right; font-variant-numeric: tabular-nums; }
+    .com-table tfoot .com-val { color: var(--ok); }
+
+    /* Botón toggle de detalle */
+    .btn-toggle-detail {
+      display: block; width: 100%;
+      border: 0; border-top: 1px solid var(--linea);
+      background: var(--bg); color: var(--azul-cl);
+      font-weight: 600; font-size: 13px; font-family: inherit;
+      padding: 10px; cursor: pointer; text-align: center;
+    }
+    .btn-toggle-detail:active { background: var(--azul-bg); }
+
+    /* Vacío en comisiones */
+    .com-vacio { text-align: center; color: var(--muted); padding: 40px 20px; font-size: 14px; }
+    .com-vacio .ico { font-size: 40px; margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+
+<!-- Encabezado de la aplicación -->
+<header>
+  <div class="header-brand">
+    <!-- Logo EntregaApp -->
+    <img src="logo.png" alt="EntregaApp" class="header-logo">
+
+    <div>
+      <div class="ttl">EntregaApp</div>
+      <div class="sub">Canal Detalle · CV Temuco</div>
+    </div>
+  </div>
+</header>
+
+<!-- Tres pestañas de navegación -->
+<nav>
+  <button id="tab-nueva"     class="activo" onclick="verTab('nueva')">Rendición del día</button>
+  <button id="tab-hist"                     onclick="verTab('hist')">Historial</button>
+  <button id="tab-com"                      onclick="verTab('comisiones')">Comisiones</button>
+</nav>
+
+<main>
+
+  <!-- ══════════════════════════════════
+       PESTAÑA 1 · Rendición del día
+  ══════════════════════════════════ -->
+  <section id="view-nueva">
+
+    <!-- § 1 · Datos del día -->
+    <div class="card">
+      <div class="card-h"><span class="num">1</span> Datos del día</div>
+      <div class="card-b">
+        <div class="grid2">
+          <div class="campo">
+            <label>Fecha</label>
+            <input type="date" id="f-fecha" class="fecha">
+          </div>
+          <div class="campo">
+            <label>Ruta</label>
+            <select id="f-ruta" class="txt">
+              <option value="">Selecciona la ruta</option>
+            </select>
+          </div>
+        </div>
+        <div class="campo">
+          <label>Vendedor / Entregador</label>
+          <input type="text" id="f-vendedor" class="txt" placeholder="Nombre del repartidor">
+        </div>
+      </div>
+    </div>
+
+    <!-- § 2 · Total Venta -->
+    <div class="card">
+      <div class="card-h"><span class="num">2</span> Total Venta</div>
+      <div class="card-b">
+        <div class="fila">
+          <div class="lbl">
+            <div class="nom">Suma total documentos</div>
+            <div class="hint">Total "0 - Contado" de la hoja de ruta (FC y NC)</div>
+          </div>
+          <span class="signo">=</span>
+          <input type="text" id="v-sumaDoc" class="money" inputmode="numeric" placeholder="0">
+        </div>
+        <div class="fila">
+          <div class="lbl">
+            <div class="nom">Notas de crédito nulas</div>
+            <div class="hint">NC anuladas durante la entrega</div>
+          </div>
+          <span class="signo mas">+</span>
+          <input type="text" id="v-ncNulas" class="money" inputmode="numeric" placeholder="0">
+        </div>
+        <div class="fila">
+          <div class="lbl">
+            <div class="nom">Rechazos totales</div>
+            <div class="hint">Facturas rechazadas completas o almacén cerrado</div>
+          </div>
+          <span class="signo menos">−</span>
+          <input type="text" id="v-rechTot" class="money" inputmode="numeric" placeholder="0">
+        </div>
+        <div class="fila">
+          <div class="lbl">
+            <div class="nom">Rechazos parciales</div>
+            <div class="hint">Productos rechazados o diferencia de despacho</div>
+          </div>
+          <span class="signo menos">−</span>
+          <input type="text" id="v-rechPar" class="money" inputmode="numeric" placeholder="0">
+        </div>
+        <div class="fila">
+          <div class="lbl">
+            <div class="nom">Boletas</div>
+            <div class="hint">Clientes finales sin factura (no registran en sistema)</div>
+          </div>
+          <span class="signo mas">+</span>
+          <input type="text" id="v-boletas" class="money" inputmode="numeric" placeholder="0">
+        </div>
+        <div class="fila">
+          <div class="lbl">
+            <div class="nom">Facturas crédito</div>
+            <div class="hint">Facturas con condición de pago Crédito</div>
+          </div>
+          <span class="signo menos">−</span>
+          <input type="text" id="v-facCred" class="money" inputmode="numeric" placeholder="0">
+        </div>
+        <div class="fila">
+          <div class="lbl">
+            <div class="nom">Bonificación</div>
+            <div class="hint">Facturas de bonificación registradas por el sistema</div>
+          </div>
+          <span class="signo menos">−</span>
+          <input type="text" id="v-bonif" class="money" inputmode="numeric" placeholder="0">
+        </div>
+      </div>
+      <div class="subtotal venta">
+        <span>TOTAL VENTA</span>
+        <span class="val" id="out-venta">$0</span>
+      </div>
+    </div>
+
+    <!-- § 3 · Total Entregador -->
+    <div class="card">
+      <div class="card-h"><span class="num">3</span> Total Entregador</div>
+      <div class="card-b">
+        <div class="fila">
+          <div class="lbl">
+            <div class="nom">Billetes</div>
+            <div class="hint">Depositados en cajero Prosegur — guardar voucher</div>
+          </div>
+          <span class="signo mas">+</span>
+          <input type="text" id="e-billetes" class="money" inputmode="numeric" placeholder="0">
+        </div>
+        <div class="fila">
+          <div class="lbl">
+            <div class="nom">Monedas</div>
+            <div class="hint">Entregadas junto con la documentación</div>
+          </div>
+          <span class="signo mas">+</span>
+          <input type="text" id="e-monedas" class="money" inputmode="numeric" placeholder="0">
+        </div>
+        <div class="fila">
+          <div class="lbl">
+            <div class="nom">GetNet</div>
+            <div class="hint">Total operaciones con tarjeta del día</div>
+          </div>
+          <span class="signo mas">+</span>
+          <input type="text" id="e-getnet" class="money" inputmode="numeric" placeholder="0">
+        </div>
+        <div class="fila">
+          <div class="lbl">
+            <div class="nom">Gastos + comprobantes</div>
+            <div class="hint">Peajes, estacionamientos u otros con comprobante</div>
+          </div>
+          <span class="signo mas">+</span>
+          <input type="text" id="e-gastos" class="money" inputmode="numeric" placeholder="0">
+        </div>
+      </div>
+
+      <!-- Cheques -->
+      <div class="card-h" style="border-top:1px solid var(--linea)">💳 Cheques</div>
+      <div class="card-b">
+        <div id="cheques-list"></div>
+        <button type="button" class="add-btn" onclick="addPago('cheques')">+ Agregar cheque</button>
+        <div class="pago-sub">
+          <span>Subtotal cheques</span>
+          <span class="val" id="sub-cheques">$0</span>
+        </div>
+      </div>
+
+      <!-- Transferencias -->
+      <div class="card-h" style="border-top:1px solid var(--linea)">🏦 Transferencias</div>
+      <div class="card-b">
+        <div id="transf-list"></div>
+        <button type="button" class="add-btn" onclick="addPago('transf')">+ Agregar transferencia</button>
+        <div class="pago-sub">
+          <span>Subtotal transferencias</span>
+          <span class="val" id="sub-transf">$0</span>
+        </div>
+      </div>
+
+      <div class="subtotal entreg">
+        <span>TOTAL ENTREGADOR</span>
+        <span class="val" id="out-entreg">$0</span>
+      </div>
+    </div>
+
+    <!-- Botones de acción -->
+    <div class="acciones">
+      <button class="btn primario" onclick="guardar()">💾 Guardar rendición</button>
+      <button class="btn sec" onclick="copiarResumen()">📋 Copiar resumen</button>
+      <button class="btn sec" onclick="descargar()">⬇️ Descargar .txt</button>
+      <button class="btn sec" style="grid-column:1/-1" onclick="imprimir()">🖨️ Imprimir / Guardar PDF</button>
+      <button class="btn peligro" style="grid-column:1/-1" onclick="limpiar()">Limpiar formulario</button>
+    </div>
+  </section>
+
+
+  <!-- ══════════════════════════════════
+       PESTAÑA 2 · Historial
+  ══════════════════════════════════ -->
+  <section id="view-historial" class="oculto">
+    <div class="campo">
+      <label>Filtrar por ruta</label>
+      <select id="hist-ruta" class="txt" onchange="renderHistorial()">
+        <option value="">Todas las rutas</option>
+      </select>
+    </div>
+    <div id="hist-cont"></div>
+  </section>
+
+
+  <!-- ══════════════════════════════════
+       PESTAÑA 3 · Comisiones
+  ══════════════════════════════════ -->
+  <section id="view-comisiones" class="oculto">
+
+    <!-- Card hero: resumen período actual -->
+    <div class="com-hero">
+      <div class="com-hero-lbl">Comisión acumulada · Período actual</div>
+      <div class="com-hero-monto" id="com-hero-monto">$0</div>
+      <div class="com-hero-periodo" id="com-hero-periodo">—</div>
+      <div class="com-hero-sub" id="com-hero-pago">—</div>
+      <div class="com-hero-stats">
+        <div class="com-hero-stat">
+          <div class="k">Días trabajados</div>
+          <div class="v" id="com-hero-dias">0</div>
+        </div>
+        <div class="com-hero-stat">
+          <div class="k">Venta neta acum.</div>
+          <div class="v" id="com-hero-neta">$0</div>
+        </div>
+        <div class="com-hero-stat">
+          <div class="k">Tasa comisión</div>
+          <div class="v">2% s/neto</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cards de todos los períodos disponibles -->
+    <div id="com-cont"></div>
+
+  </section>
+
+</main>
+
+
+<!-- ── Barra de cuadratura fija (solo en pestaña Rendición del día) ── -->
+<div id="barra">
+  <div class="mini">
+    <div class="nums">
+      <div class="blk"><div class="k">Total Venta</div><div class="v" id="bar-venta">$0</div></div>
+      <div class="blk"><div class="k">Total Entregador</div><div class="v" id="bar-entreg">$0</div></div>
+    </div>
+    <div id="estado" class="ok">
+      <span id="estado-ico">✓</span>
+      <span id="estado-txt">Cuadra perfecto</span>
+      <span class="dif" id="estado-dif"></span>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<div id="printArea"></div>
+
+
+<script>
+"use strict";
+
+/* ══════════════════════════════════════════════════════════
+   CONSTANTES Y CONFIGURACIÓN
+   ══════════════════════════════════════════════════════════ */
+
+const KEY  = "rendiciones_cv_temuco_v1";
+const PREF = "pref_cv_temuco_v1";
+const RUTAS = ["3726","3729","3730","3731","3732","3733","3734","3735","3767","3768"];
+
+const MESES = ['','Enero','Febrero','Marzo','Abril','Mayo','Junio',
+               'Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const MESES_CORTO = ['','Ene','Feb','Mar','Abr','May','Jun',
+                     'Jul','Ago','Sep','Oct','Nov','Dic'];
+
+
+/* ══════════════════════════════════════════════════════════
+   UTILIDADES DE FORMATO, PARSEO Y FECHA
+   ══════════════════════════════════════════════════════════ */
+
+const fmt = n => "$" + Math.round(n).toLocaleString("es-CL");
+
+const parseMoney = el => Number((el.value || "").replace(/\D/g, "")) || 0;
+
+const valOf = id => parseMoney(document.getElementById(id));
+
+const formatearCampo = el => {
+  const d = el.value.replace(/\D/g, "");
+  el.value = d ? Number(d).toLocaleString("es-CL") : "";
+};
+
+const fechaLeg = iso => {
+  if (!iso) return "";
+  const [y, m, d] = iso.split("-");
+  return `${d}-${m}-${y}`;
+};
+
+const hoyISO = () => {
+  const d  = new Date();
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const dd = String(d.getDate()).padStart(2, "0");
+  return `${d.getFullYear()}-${mm}-${dd}`;
+};
+
+const esc = s => String(s).replace(/[&<>"]/g, c =>
+  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])
+);
+
+const setMoney = (id, n) => {
+  document.getElementById(id).value = n ? Number(n).toLocaleString("es-CL") : "";
+};
+
+
+/* ══════════════════════════════════════════════════════════
+   PERSISTENCIA EN localStorage
+   ══════════════════════════════════════════════════════════ */
+
+const leerHist = () => {
+  try { return JSON.parse(localStorage.getItem(KEY) || "[]"); }
+  catch { return []; }
+};
+
+const escribirHist = arr => localStorage.setItem(KEY, JSON.stringify(arr));
+
+const leerPref = () => {
+  try { return JSON.parse(localStorage.getItem(PREF) || "{}"); }
+  catch { return {}; }
+};
+
+
+/* ══════════════════════════════════════════════════════════
+   NAVEGACIÓN POR PESTAÑAS
+   ══════════════════════════════════════════════════════════ */
+
+const verTab = tab => {
+  const nueva      = tab === "nueva";
+  const hist       = tab === "hist";
+  const comisiones = tab === "comisiones";
+
+  document.getElementById("view-nueva").classList.toggle("oculto",      !nueva);
+  document.getElementById("view-historial").classList.toggle("oculto",  !hist);
+  document.getElementById("view-comisiones").classList.toggle("oculto", !comisiones);
+
+  document.getElementById("tab-nueva").classList.toggle("activo", nueva);
+  document.getElementById("tab-hist").classList.toggle("activo",  hist);
+  document.getElementById("tab-com").classList.toggle("activo",   comisiones);
+
+  // La barra de cuadratura solo tiene sentido en la pestaña de rendición
+  document.getElementById("barra").style.display = nueva ? "block" : "none";
+
+  if (hist)       renderHistorial();
+  if (comisiones) renderComisiones();
+
+  window.scrollTo(0, 0);
+};
+
+
+/* ══════════════════════════════════════════════════════════
+   PAGOS DINÁMICOS: Cheques y Transferencias
+   CAMBIO: sin capture="environment" → muestra selector de
+   archivos del teléfono (galería + opción cámara según OS)
+   ══════════════════════════════════════════════════════════ */
+
+const addPago = (tipo, factura = "", monto = 0, fotoB64 = "") => {
+  const contId = tipo === "cheques" ? "cheques-list" : "transf-list";
+  const cont   = document.getElementById(contId);
+
+  const row = document.createElement("div");
+  row.className = "pago-row";
+
+  const inF = document.createElement("input");
+  inF.type = "text"; inF.className = "factura txt"; inF.placeholder = "N° factura";
+  if (factura) inF.value = factura;
+
+  const inM = document.createElement("input");
+  inM.type = "text"; inM.className = "money"; inM.inputMode = "numeric"; inM.placeholder = "0";
+  if (monto) inM.value = Number(monto).toLocaleString("es-CL");
+  inM.addEventListener("input", () => { formatearCampo(inM); recalc(); });
+
+  const fotoBtn = document.createElement("button");
+  fotoBtn.type = "button"; fotoBtn.className = "foto-btn";
+  fotoBtn.title = "Adjuntar comprobante";
+  fotoBtn.textContent = "📎";
+
+  /* Input de archivo sin capture: muestra galería/archivos del teléfono */
+  const fileIn = document.createElement("input");
+  fileIn.type = "file";
+  fileIn.accept = "image/*";
+  /* capture="environment" eliminado deliberadamente para permitir
+     seleccionar desde archivos / galería en lugar de abrir la cámara */
+  fileIn.style.display = "none";
+
+  const fotoPrev = document.createElement("div");
+  fotoPrev.className = "foto-preview";
+
+  const fotoImg = document.createElement("img");
+  fotoImg.alt = "Comprobante";
+
+  const removeFoto = document.createElement("button");
+  removeFoto.type = "button"; removeFoto.className = "remove-foto";
+  removeFoto.textContent = "× Quitar archivo";
+
+  fotoPrev.append(fotoImg, removeFoto);
+
+  if (fotoB64) {
+    fotoImg.src = fotoB64;
+    fotoPrev.style.display = "block";
+    fotoBtn.classList.add("tiene");
+  }
+
+  fotoBtn.onclick = () => fileIn.click();
+
+  fileIn.onchange = () => {
+    const file = fileIn.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      fotoImg.src = e.target.result;
+      fotoPrev.style.display = "block";
+      fotoBtn.classList.add("tiene");
+    };
+    reader.readAsDataURL(file);
+  };
+
+  fotoImg.onclick = () => window.open(fotoImg.src, "_blank");
+
+  removeFoto.onclick = () => {
+    fotoImg.src = "";
+    fotoPrev.style.display = "none";
+    fotoBtn.classList.remove("tiene");
+    fileIn.value = "";
+  };
+
+  const btn = document.createElement("button");
+  btn.type = "button"; btn.className = "del-row"; btn.textContent = "×";
+  btn.setAttribute("aria-label", "Eliminar");
+  btn.onclick = () => { row.remove(); recalc(); };
+
+  const inputs = document.createElement("div");
+  inputs.className = "pago-inputs";
+  inputs.append(inF, inM, fotoBtn, fileIn, btn);
+  row.append(inputs, fotoPrev);
+
+  cont.appendChild(row);
+  recalc();
+  return row;
+};
+
+const leerPagos = tipo => {
+  const contId = tipo === "cheques" ? "cheques-list" : "transf-list";
+  const cont   = document.getElementById(contId);
+  return [...cont.querySelectorAll(".pago-row")].reduce((arr, row) => {
+    const f   = row.querySelector(".factura").value.trim();
+    const m   = parseMoney(row.querySelector(".money"));
+    const img = row.querySelector("img");
+    const foto = (img && img.src.startsWith("data:")) ? img.src : "";
+    if (f || m) arr.push({ factura: f, monto: m, foto });
+    return arr;
+  }, []);
+};
+
+
+/* ══════════════════════════════════════════════════════════
+   CÁLCULO EN VIVO: Total Venta y Total Entregador
+   ══════════════════════════════════════════════════════════ */
+
+const calcular = () => {
+  const v = {
+    sumaDoc: valOf("v-sumaDoc"),
+    ncNulas: valOf("v-ncNulas"),
+    rechTot: valOf("v-rechTot"),
+    rechPar: valOf("v-rechPar"),
+    boletas: valOf("v-boletas"),
+    facCred: valOf("v-facCred"),
+    bonif:   valOf("v-bonif"),
+  };
+  v.totalVenta = v.sumaDoc + v.ncNulas - v.rechTot - v.rechPar + v.boletas - v.facCred - v.bonif;
+
+  const e = {
+    billetes:       valOf("e-billetes"),
+    monedas:        valOf("e-monedas"),
+    getnet:         valOf("e-getnet"),
+    gastos:         valOf("e-gastos"),
+    cheques:        leerPagos("cheques"),
+    transferencias: leerPagos("transf"),
+  };
+  e.subCheques = e.cheques.reduce((s, x) => s + x.monto, 0);
+  e.subTransf  = e.transferencias.reduce((s, x) => s + x.monto, 0);
+  e.totalEntregador = e.billetes + e.monedas + e.getnet + e.gastos + e.subCheques + e.subTransf;
+
+  return {
+    v, e,
+    totalVenta:      v.totalVenta,
+    totalEntregador: e.totalEntregador,
+    diferencia:      e.totalEntregador - v.totalVenta,
+  };
+};
+
+const recalc = () => {
+  const d = calcular();
+
+  document.getElementById("out-venta").textContent   = fmt(d.totalVenta);
+  document.getElementById("out-entreg").textContent  = fmt(d.totalEntregador);
+  document.getElementById("sub-cheques").textContent = fmt(d.e.subCheques);
+  document.getElementById("sub-transf").textContent  = fmt(d.e.subTransf);
+
+  document.getElementById("bar-venta").textContent  = fmt(d.totalVenta);
+  document.getElementById("bar-entreg").textContent = fmt(d.totalEntregador);
+
+  const est = document.getElementById("estado");
+  const ico = document.getElementById("estado-ico");
+  const txt = document.getElementById("estado-txt");
+  const dif = document.getElementById("estado-dif");
+
+  if (d.diferencia === 0) {
+    est.className = "ok";   ico.textContent = "✓";
+    txt.textContent = "Cuadra perfecto"; dif.textContent = "";
+  } else if (d.diferencia > 0) {
+    est.className = "warn"; ico.textContent = "▲";
+    txt.textContent = "Sobrante"; dif.textContent = "+" + fmt(d.diferencia);
+  } else {
+    est.className = "bad";  ico.textContent = "▼";
+    txt.textContent = "Faltante"; dif.textContent = "−" + fmt(Math.abs(d.diferencia));
+  }
+  return d;
+};
+
+
+/* ══════════════════════════════════════════════════════════
+   GUARDAR Y GESTIONAR HISTORIAL
+   ══════════════════════════════════════════════════════════ */
+
+const guardar = () => {
+  const d        = recalc();
+  const fecha    = document.getElementById("f-fecha").value;
+  const ruta     = document.getElementById("f-ruta").value.trim();
+  const vendedor = document.getElementById("f-vendedor").value.trim();
+
+  if (!fecha || !ruta || !vendedor) {
+    toast("Completa fecha, ruta y vendedor"); return;
+  }
+
+  if (d.diferencia !== 0) {
+    const signo = d.diferencia > 0 ? "sobrante" : "faltante";
+    if (!confirm(
+      `Hay un descuadre de ${fmt(Math.abs(d.diferencia))} (${signo}).\n\n¿Guardar la rendición de todas formas?`
+    )) return;
+  }
+
+  const sinFoto = arr => arr.map(({ factura, monto }) => ({ factura, monto }));
+
+  const reg = {
+    id: Date.now(),
+    fecha, ruta, vendedor,
+    venta: d.v,
+    entreg: {
+      billetes: d.e.billetes, monedas: d.e.monedas,
+      getnet: d.e.getnet, gastos: d.e.gastos,
+      cheques: sinFoto(d.e.cheques), transferencias: sinFoto(d.e.transferencias),
+    },
+    totalVenta: d.totalVenta, totalEntregador: d.totalEntregador,
+    diferencia: d.diferencia,
+  };
+
+  const arr = leerHist();
+  arr.unshift(reg);
+  escribirHist(arr);
+
+  const pref = leerPref();
+  pref.ruta = ruta; pref.vendedor = vendedor;
+  pref.vendedorPorRuta = pref.vendedorPorRuta || {};
+  pref.vendedorPorRuta[ruta] = vendedor;
+  localStorage.setItem(PREF, JSON.stringify(pref));
+
+  toast("Rendición guardada ✓");
+};
+
+const borrarHist = id => {
+  if (!confirm("¿Eliminar esta rendición del historial?")) return;
+  escribirHist(leerHist().filter(r => r.id !== id));
+  renderHistorial();
+  toast("Rendición eliminada");
+};
+
+const renderHistorial = () => {
+  const cont   = document.getElementById("hist-cont");
+  const filtro = document.getElementById("hist-ruta").value;
+  let arr = leerHist();
+
+  if (filtro) arr = arr.filter(r => r.ruta === filtro);
+
+  if (!arr.length) {
+    const msg = filtro
+      ? `No hay rendiciones guardadas para la ruta ${esc(filtro)}.`
+      : "Aún no hay rendiciones guardadas.<br>Las que guardes aparecerán aquí.";
+    cont.innerHTML = `<div class="vacio"><div class="ico">📭</div>${msg}</div>`;
+    return;
+  }
+
+  cont.innerHTML = "";
+  arr.forEach(r => {
+    const cls = r.diferencia === 0 ? "ok" : (r.diferencia > 0 ? "warn" : "bad");
+    const txt = r.diferencia === 0
+      ? "Cuadrado"
+      : (r.diferencia > 0
+          ? `Sobrante ${fmt(r.diferencia)}`
+          : `Faltante ${fmt(Math.abs(r.diferencia))}`);
+
+    const el = document.createElement("div");
+    el.className = "hist-item";
+    el.innerHTML = `
+      <div class="hist-top">
+        <div>
+          <div class="f">${fechaLeg(r.fecha)}</div>
+          <div class="r">Ruta ${esc(r.ruta)} · ${esc(r.vendedor)}</div>
+        </div>
+        <span class="pill ${cls}">${txt}</span>
+      </div>
+      <div class="hist-nums">
+        <div><span>Total Venta</span><b>${fmt(r.totalVenta)}</b></div>
+        <div><span>Total Entregador</span><b>${fmt(r.totalEntregador)}</b></div>
+      </div>
+      <div class="hist-acc">
+        <button class="ver">Ver / cargar</button>
+        <button class="borrar">Eliminar</button>
+      </div>`;
+
+    el.querySelector(".ver").onclick    = () => cargarRegistro(r);
+    el.querySelector(".borrar").onclick = () => borrarHist(r.id);
+    cont.appendChild(el);
+  });
+};
+
+
+/* ══════════════════════════════════════════════════════════
+   CARGAR REGISTRO EN EL FORMULARIO
+   ══════════════════════════════════════════════════════════ */
+
+const cargarRegistro = r => {
+  document.getElementById("f-fecha").value    = r.fecha;
+  document.getElementById("f-ruta").value     = r.ruta;
+  document.getElementById("f-vendedor").value = r.vendedor;
+
+  setMoney("v-sumaDoc", r.venta.sumaDoc); setMoney("v-ncNulas", r.venta.ncNulas);
+  setMoney("v-rechTot", r.venta.rechTot); setMoney("v-rechPar", r.venta.rechPar);
+  setMoney("v-boletas", r.venta.boletas); setMoney("v-facCred", r.venta.facCred);
+  setMoney("v-bonif",   r.venta.bonif);
+
+  setMoney("e-billetes", r.entreg.billetes); setMoney("e-monedas",  r.entreg.monedas);
+  setMoney("e-getnet",   r.entreg.getnet);   setMoney("e-gastos",   r.entreg.gastos);
+
+  document.getElementById("cheques-list").innerHTML = "";
+  document.getElementById("transf-list").innerHTML  = "";
+  (r.entreg.cheques        || []).forEach(c => addPago("cheques", c.factura, c.monto, c.foto));
+  (r.entreg.transferencias || []).forEach(t => addPago("transf",  t.factura, t.monto, t.foto));
+
+  recalc();
+  verTab("nueva");
+  toast("Rendición cargada en el formulario");
+};
+
+
+/* ══════════════════════════════════════════════════════════
+   LIMPIAR FORMULARIO
+   ══════════════════════════════════════════════════════════ */
+
+const limpiar = () => {
+  if (!confirm("¿Limpiar todos los campos del formulario?")) return;
+
+  document.querySelectorAll("#view-nueva input.money").forEach(el => { el.value = ""; });
+
+  document.getElementById("cheques-list").innerHTML = "";
+  document.getElementById("transf-list").innerHTML  = "";
+
+  document.getElementById("f-fecha").value = hoyISO();
+  const pref = leerPref();
+  document.getElementById("f-ruta").value     = pref.ruta     || "";
+  document.getElementById("f-vendedor").value = pref.vendedor || "";
+
+  recalc();
+  window.scrollTo(0, 0);
+  toast("Formulario limpio");
+};
+
+
+/* ══════════════════════════════════════════════════════════
+   EXPORTAR: Resumen de texto plano
+   ══════════════════════════════════════════════════════════ */
+
+const textoResumen = () => {
+  const d        = calcular();
+  const fecha    = fechaLeg(document.getElementById("f-fecha").value);
+  const ruta     = document.getElementById("f-ruta").value || "-";
+  const vendedor = document.getElementById("f-vendedor").value || "-";
+
+  const L = [
+    "CIERRE DE RUTA - CV TEMUCO",
+    `Fecha: ${fecha}`, `Ruta: ${ruta}`, `Vendedor: ${vendedor}`,
+    "--------------------------------",
+    `Suma documentos (FC y NC): ${fmt(d.v.sumaDoc)}`,
+    `NC nulas (+): ${fmt(d.v.ncNulas)}`,
+    `Rechazos totales (-): ${fmt(d.v.rechTot)}`,
+    `Rechazos parciales (-): ${fmt(d.v.rechPar)}`,
+    `Boletas (+): ${fmt(d.v.boletas)}`,
+    `Facturas credito (-): ${fmt(d.v.facCred)}`,
+    `Bonificacion (-): ${fmt(d.v.bonif)}`,
+    `TOTAL VENTA: ${fmt(d.totalVenta)}`,
+    "--------------------------------",
+    `Billetes: ${fmt(d.e.billetes)}`,
+    `Monedas: ${fmt(d.e.monedas)}`,
+    `GetNet: ${fmt(d.e.getnet)}`,
+    `Gastos + comprobantes: ${fmt(d.e.gastos)}`,
+    `Cheques: ${fmt(d.e.subCheques)}`,
+    ...d.e.cheques.map(c => `  - N° ${c.factura || "s/n"}: ${fmt(c.monto)}`),
+    `Transferencias: ${fmt(d.e.subTransf)}`,
+    ...d.e.transferencias.map(t => `  - N° ${t.factura || "s/n"}: ${fmt(t.monto)}`),
+    `TOTAL ENTREGADOR: ${fmt(d.totalEntregador)}`,
+    "--------------------------------",
+  ];
+
+  if (d.diferencia === 0)    L.push("RESULTADO: CUADRA PERFECTO");
+  else if (d.diferencia > 0) L.push(`RESULTADO: SOBRANTE +${fmt(d.diferencia)}`);
+  else                       L.push(`RESULTADO: FALTANTE -${fmt(Math.abs(d.diferencia))}`);
+
+  return L.join("\n");
+};
+
+const copiarResumen = () => {
+  const txt = textoResumen();
+  if (navigator.clipboard?.writeText) {
+    navigator.clipboard.writeText(txt)
+      .then(() => toast("Resumen copiado ✓"))
+      .catch(() => copiarFallback(txt));
+  } else {
+    copiarFallback(txt);
+  }
+};
+
+const copiarFallback = txt => {
+  const ta = Object.assign(document.createElement("textarea"), {
+    value: txt, style: "position:fixed;opacity:0"
+  });
+  document.body.appendChild(ta);
+  ta.select();
+  try   { document.execCommand("copy"); toast("Resumen copiado ✓"); }
+  catch { toast("No se pudo copiar"); }
+  document.body.removeChild(ta);
+};
+
+
+/* ══════════════════════════════════════════════════════════
+   NOMBRE DE ARCHIVO: formato RUTA_DD-MM-YYYY
+   ══════════════════════════════════════════════════════════ */
+
+const nombreArchivo = () => {
+  const ruta  = (document.getElementById("f-ruta").value || "ruta").trim().replace(/\s+/g, "-");
+  const fecha = fechaLeg(document.getElementById("f-fecha").value) || "sin-fecha";
+  return `${ruta}_${fecha}`;
+};
+
+
+/* ══════════════════════════════════════════════════════════
+   DESCARGAR .TXT
+   ══════════════════════════════════════════════════════════ */
+
+const descargar = () => {
+  const nombre = `${nombreArchivo()}.txt`;
+  const blob   = new Blob([textoResumen()], { type: "text/plain;charset=utf-8" });
+  const url    = URL.createObjectURL(blob);
+  const a      = Object.assign(document.createElement("a"), { href: url, download: nombre });
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  toast(`Archivo descargado: ${nombre}`);
+};
+
+
+/* ══════════════════════════════════════════════════════════
+   IMPRIMIR / GUARDAR PDF
+   ══════════════════════════════════════════════════════════ */
+
+const imprimir = () => {
+  const d        = calcular();
+  const fecha    = fechaLeg(document.getElementById("f-fecha").value);
+  const ruta     = esc(document.getElementById("f-ruta").value || "-");
+  const vendedor = esc(document.getElementById("f-vendedor").value || "-");
+
+  const fila = (lbl, val) => `<tr><td>${lbl}</td><td class="r">${fmt(val)}</td></tr>`;
+
+  let html = `
+    <h1>Cierre de Ruta — CV Temuco</h1>
+    <div class="meta">Fecha: ${fecha} &nbsp;·&nbsp; Ruta: ${ruta} &nbsp;·&nbsp; Vendedor: ${vendedor}</div>
+    <table>
+      <tr><td colspan="2" style="font-weight:800;background:#e8e8e8">TOTAL VENTA</td></tr>
+      ${fila("Suma total documentos (FC y NC)", d.v.sumaDoc)}
+      ${fila("Notas de crédito nulas (+)", d.v.ncNulas)}
+      ${fila("Rechazos totales (−)", d.v.rechTot)}
+      ${fila("Rechazos parciales (−)", d.v.rechPar)}
+      ${fila("Boletas (+)", d.v.boletas)}
+      ${fila("Facturas crédito (−)", d.v.facCred)}
+      ${fila("Bonificación (−)", d.v.bonif)}
+      <tr class="tot"><td>TOTAL VENTA</td><td class="r">${fmt(d.totalVenta)}</td></tr>
+    </table>
+    <table>
+      <tr><td colspan="2" style="font-weight:800;background:#e8e8e8">TOTAL ENTREGADOR</td></tr>
+      ${fila("Billetes", d.e.billetes)}
+      ${fila("Monedas", d.e.monedas)}
+      ${fila("GetNet", d.e.getnet)}
+      ${fila("Gastos + comprobantes", d.e.gastos)}
+      ${fila(`Cheques (${d.e.cheques.length})`, d.e.subCheques)}
+      ${fila(`Transferencias (${d.e.transferencias.length})`, d.e.subTransf)}
+      <tr class="tot"><td>TOTAL ENTREGADOR</td><td class="r">${fmt(d.totalEntregador)}</td></tr>
+    </table>`;
+
+  const dtxt = d.diferencia === 0
+    ? "CUADRA PERFECTO"
+    : (d.diferencia > 0
+        ? `SOBRANTE  +${fmt(d.diferencia)}`
+        : `FALTANTE  −${fmt(Math.abs(d.diferencia))}`);
+  html += `<div class="difbox">DIFERENCIA: ${dtxt}</div>`;
+
+  if (d.e.cheques.length || d.e.transferencias.length) {
+    html += `<table style="margin-top:14px">
+      <tr><td colspan="2" style="font-weight:800;background:#e8e8e8">Detalle cheques y transferencias</td></tr>`;
+    d.e.cheques.forEach(c =>
+      html += `<tr><td>Cheque — N° factura ${esc(c.factura || "s/n")}</td><td class="r">${fmt(c.monto)}</td></tr>`);
+    d.e.transferencias.forEach(t =>
+      html += `<tr><td>Transferencia — N° factura ${esc(t.factura || "s/n")}</td><td class="r">${fmt(t.monto)}</td></tr>`);
+    html += "</table>";
+  }
+
+  const todasFotos = [
+    ...d.e.cheques.filter(c => c.foto).map(c => ({ tipo: "Cheque", factura: c.factura, src: c.foto })),
+    ...d.e.transferencias.filter(t => t.foto).map(t => ({ tipo: "Transferencia", factura: t.factura, src: t.foto })),
+  ];
+  if (todasFotos.length) {
+    html += `<div class="fotos-section"><h2>Comprobantes fotográficos</h2><div class="foto-grid">`;
+    todasFotos.forEach(f => {
+      html += `<div><img src="${f.src}" alt="Comprobante"><span>${f.tipo} N° ${esc(f.factura || "s/n")}</span></div>`;
+    });
+    html += "</div></div>";
+  }
+
+  document.getElementById("printArea").innerHTML = html;
+
+  const tituloPrev = document.title;
+  document.title = nombreArchivo();
+  window.addEventListener("afterprint", function restaurar() {
+    document.title = tituloPrev;
+    window.removeEventListener("afterprint", restaurar);
+  });
+  window.print();
+};
+
+
+/* ══════════════════════════════════════════════════════════
+   LÓGICA DE COMISIONES
+   ══════════════════════════════════════════════════════════ */
+
+/**
+ * Dada una fecha ISO "YYYY-MM-DD", retorna la clave del período de comisión.
+ *
+ * Regla: el período va del día 21 de un mes al día 20 del siguiente.
+ * La clave es "YYYY-MM" del mes en que se PAGA la comisión.
+ *
+ * Ejemplo:
+ *   20-may-2026 → día 20 → pago Mayo 2026  → clave "2026-05"
+ *   21-may-2026 → día 21 → pago Junio 2026 → clave "2026-06"
+ *   15-jun-2026 → día 15 → pago Junio 2026 → clave "2026-06"
+ *   21-jun-2026 → día 21 → pago Julio 2026 → clave "2026-07"
+ */
+const getPeriodKey = (dateISO) => {
+  if (!dateISO) return null;
+  const [y, m, d] = dateISO.split("-").map(Number);
+  if (d >= 21) {
+    // Período inicia hoy → pago el mes siguiente
+    const payMonth = m === 12 ? 1 : m + 1;
+    const payYear  = m === 12 ? y + 1 : y;
+    return `${payYear}-${String(payMonth).padStart(2, "0")}`;
+  } else {
+    // Período inició el 21 del mes pasado → pago este mes
+    return `${y}-${String(m).padStart(2, "0")}`;
+  }
+};
+
+/**
+ * Retorna la etiqueta legible de un período.
+ * "2026-07" → "21 Jun – 20 Jul 2026"
+ */
+const getPeriodLabel = (periodKey) => {
+  const [y, m] = periodKey.split("-").map(Number);
+  const prevMonth = m === 1 ? 12 : m - 1;
+  const prevYear  = m === 1 ? y - 1 : y;
+  // Si el mes de pago es enero, el año de inicio es el anterior
+  const startYear = (m === 1) ? y - 1 : y;
+  return `21 ${MESES_CORTO[prevMonth]} – 20 ${MESES_CORTO[m]} ${y}`;
+};
+
+/**
+ * Retorna la etiqueta del mes de pago.
+ * "2026-07" → "Pago: Julio 2026"
+ */
+const getPeriodPagoLabel = (periodKey) => {
+  const [y, m] = periodKey.split("-").map(Number);
+  return `Pago: ${MESES[m]} ${y}`;
+};
+
+/**
+ * Calcula la comisión a partir del Total Venta bruto (con IVA 19%).
+ * Fórmula: (Total Venta ÷ 1.19) × 0.02
+ * Se redondea al peso entero.
+ */
+const calcComision = (totalVenta) => {
+  if (!totalVenta || totalVenta <= 0) return 0;
+  const baseNeta = totalVenta / 1.19;
+  return Math.round(baseNeta * 0.02);
+};
+
+/**
+ * Renderiza la pestaña de Comisiones en tiempo real desde el historial.
+ * Agrupa las rendiciones por período (21→20), muestra todos los períodos
+ * disponibles más el período actual aunque esté vacío.
+ */
+const renderComisiones = () => {
+  const cont  = document.getElementById("com-cont");
+  const todas = leerHist();
+
+  // Clave del período actual (hoy)
+  const currentKey = getPeriodKey(hoyISO());
+
+  // Agrupar rendiciones por clave de período
+  const periodos = {};
+  todas.forEach(r => {
+    if (!r.fecha) return;
+    const key = getPeriodKey(r.fecha);
+    if (!key) return;
+    if (!periodos[key]) periodos[key] = [];
+    periodos[key].push(r);
+  });
+
+  // Asegurar que el período actual aparezca aunque no tenga rendiciones
+  if (!periodos[currentKey]) periodos[currentKey] = [];
+
+  // Ordenar períodos de más reciente a más antiguo
+  const sortedKeys = Object.keys(periodos).sort().reverse();
+
+  // ── Actualizar el hero con el período actual ──
+  const currentRends   = periodos[currentKey] || [];
+  const totalComActual = currentRends.reduce((s, r) => s + calcComision(r.totalVenta), 0);
+  const totalNetaActual = currentRends.reduce((s, r) => s + (r.totalVenta > 0 ? r.totalVenta / 1.19 : 0), 0);
+
+  document.getElementById("com-hero-monto").textContent   = fmt(totalComActual);
+  document.getElementById("com-hero-periodo").textContent = getPeriodLabel(currentKey);
+  document.getElementById("com-hero-pago").textContent    = getPeriodPagoLabel(currentKey);
+  document.getElementById("com-hero-dias").textContent    = currentRends.length;
+  document.getElementById("com-hero-neta").textContent    = fmt(Math.round(totalNetaActual));
+
+  // ── Renderizar cards de períodos ──
+  cont.innerHTML = "";
+
+  if (sortedKeys.length === 0) {
+    cont.innerHTML = `
+      <div class="com-vacio">
+        <div class="ico">💰</div>
+        Aún no hay rendiciones guardadas.<br>
+        Las comisiones aparecerán aquí cuando guardes tu primera rendición.
+      </div>`;
+    return;
+  }
+
+  sortedKeys.forEach(key => {
+    const isCurrent = key === currentKey;
+    // Ordenar días de más antiguo a más reciente dentro del período
+    const rends = (periodos[key] || []).sort((a, b) => a.fecha.localeCompare(b.fecha));
+
+    const totalVentaBruta = rends.reduce((s, r) => s + (r.totalVenta || 0), 0);
+    const totalVentaNeta  = rends.reduce((s, r) => s + (r.totalVenta > 0 ? r.totalVenta / 1.19 : 0), 0);
+    const totalCom        = rends.reduce((s, r) => s + calcComision(r.totalVenta), 0);
+
+    // Filas de detalle diario
+    const rowsHTML = rends.map(r => {
+      const com  = calcComision(r.totalVenta);
+      const neta = r.totalVenta > 0 ? Math.round(r.totalVenta / 1.19) : 0;
+      return `
+        <tr>
+          <td>${fechaLeg(r.fecha)}</td>
+          <td>Ruta ${esc(r.ruta)}</td>
+          <td class="r">${fmt(neta)}</td>
+          <td class="r com-val">${fmt(com)}</td>
+        </tr>`;
+    }).join("");
+
+    const card = document.createElement("div");
+    card.className = `com-card${isCurrent ? " com-current" : ""}`;
+
+    const detailId = `detail-${key.replace("-", "")}`;
+    const toggleId = `toggle-${key.replace("-", "")}`;
+
+    // El período actual empieza expandido; los pasados, colapsados
+    const detailClass = isCurrent ? "com-detail" : "com-detail oculto";
+    const toggleTxt   = isCurrent ? "▲ Ocultar detalle" : "▼ Ver detalle día a día";
+
+    card.innerHTML = `
+      <!-- Encabezado del período -->
+      <div class="com-card-header">
+        <div class="periodo-info">
+          ${isCurrent ? '<span class="badge-actual">PERÍODO ACTUAL</span>' : ""}
+          <span class="periodo-nom">${getPeriodLabel(key)}</span>
+        </div>
+        <span class="pago-lbl">${getPeriodPagoLabel(key)}</span>
+      </div>
+
+      <!-- Stats del período -->
+      <div class="com-card-stats">
+        <div class="com-stat-blk">
+          <div class="k">Días trabajados</div>
+          <div class="v">${rends.length}</div>
+        </div>
+        <div class="com-stat-blk">
+          <div class="k">Venta neta acum.</div>
+          <div class="v">${fmt(Math.round(totalVentaNeta))}</div>
+        </div>
+        <div class="com-stat-blk hl">
+          <div class="k">Comisión acum.</div>
+          <div class="v">${fmt(totalCom)}</div>
+        </div>
+      </div>
+
+      <!-- Tabla de detalle diario (colapsable) -->
+      ${rends.length > 0 ? `
+        <div class="${detailClass}" id="${detailId}">
+          <table class="com-table">
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Ruta</th>
+                <th class="r">Venta neta</th>
+                <th class="r">Comisión</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHTML}</tbody>
+            <tfoot>
+              <tr>
+                <td colspan="2">TOTAL PERÍODO</td>
+                <td class="r">${fmt(Math.round(totalVentaNeta))}</td>
+                <td class="r com-val">${fmt(totalCom)}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+        <button class="btn-toggle-detail" id="${toggleId}"
+          onclick="toggleComDetail('${detailId}','${toggleId}')">
+          ${toggleTxt}
+        </button>
+      ` : `
+        <div style="padding:14px;text-align:center;color:var(--muted);font-size:13px">
+          Sin rendiciones en este período aún.
+        </div>
+      `}
+    `;
+
+    cont.appendChild(card);
+  });
+};
+
+/**
+ * Alterna la visibilidad del detalle diario de un período.
+ * @param {string} detailId - ID del div de detalle
+ * @param {string} btnId    - ID del botón toggle
+ */
+const toggleComDetail = (detailId, btnId) => {
+  const detail  = document.getElementById(detailId);
+  const btn     = document.getElementById(btnId);
+  const oculto  = detail.classList.toggle("oculto");
+  btn.textContent = oculto ? "▼ Ver detalle día a día" : "▲ Ocultar detalle";
+};
+
+
+/* ══════════════════════════════════════════════════════════
+   NOTIFICACIÓN TOAST
+   ══════════════════════════════════════════════════════════ */
+
+let toastTimer;
+
+const toast = msg => {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+};
+
+
+/* ══════════════════════════════════════════════════════════
+   INICIALIZACIÓN
+   ══════════════════════════════════════════════════════════ */
+(function init() {
+  // Poblar selectores de ruta en las tres pestañas
+  const sels = [document.getElementById("f-ruta"), document.getElementById("hist-ruta")];
+  RUTAS.forEach(r => {
+    sels.forEach(s => {
+      const o = document.createElement("option");
+      o.value = r; o.textContent = `Ruta ${r}`;
+      s.appendChild(o);
+    });
+  });
+
+  // Vincular formato de miles a todos los inputs de dinero estáticos
+  document.querySelectorAll("#view-nueva input.money").forEach(el => {
+    el.addEventListener("input", () => { formatearCampo(el); recalc(); });
+  });
+
+  // Fecha de hoy como valor inicial
+  document.getElementById("f-fecha").value = hoyISO();
+
+  // Restaurar última ruta y vendedor guardados
+  const pref = leerPref();
+  if (pref.ruta)     document.getElementById("f-ruta").value     = pref.ruta;
+  if (pref.vendedor) document.getElementById("f-vendedor").value = pref.vendedor;
+
+  // Autocompletar vendedor al cambiar ruta
+  document.getElementById("f-ruta").addEventListener("change", function () {
+    const mapa = leerPref().vendedorPorRuta || {};
+    const vend = document.getElementById("f-vendedor");
+    if (this.value && mapa[this.value] && !vend.value.trim()) {
+      vend.value = mapa[this.value];
+    }
+  });
+
+  // Fila inicial vacía en cheques y transferencias
+  addPago("cheques");
+  addPago("transf");
+
+  // Calcular totales iniciales
+  recalc();
+})();
+
+/* ══════════════════════════════════════════════════════════
+   REGISTRO DEL SERVICE WORKER (PWA / Offline)
+   Debe ejecutarse después de que carga la página para no
+   bloquear el renderizado inicial.
+   ══════════════════════════════════════════════════════════ */
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker
+      .register("./sw.js")
+      .then(reg => console.log("EntregaApp SW registrado:", reg.scope))
+      .catch(err => console.warn("SW no disponible (normal en local):", err));
+  });
+}
+</script>
+</body>
+</html>
